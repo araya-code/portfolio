@@ -17,10 +17,10 @@
   <body>
     <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
     <div id="loading"><h1>FIRE DRAGON</h1><p>Playable demo - loading...</p><div id="bar"><div id="fill"></div></div></div>
-    <!-- The game files live in the R2 bucket "games", folder FireDragonDemo_R2. -->
-    <script src="/games/FireDragonDemo_R2/Build/FireDragonDemo_R2.loader.js"></script>
+    <!-- The game files live in the R2 bucket "games", folder FireDragonMini. -->
+    <script src="/games/FireDragonMini/Build/FireDragonMini.loader.js"></script>
     <script>
-      var base = "/games/FireDragonDemo_R2/";
+      var base = "/games/FireDragonMini/";
       var fill = document.getElementById("fill"), loading = document.getElementById("loading");
       // Inside a frame the keyboard only reaches the game once the frame has focus: take it on every click.
       // Unity pauses the game and its sound when the frame loses focus (click outside, leaving fullscreen)
@@ -28,13 +28,13 @@
       window.addEventListener("pointerdown", function () { try { window.focus(); } catch (e) {} }, true);
       createUnityInstance(document.querySelector("#unity-canvas"), {
         arguments: [],
-        dataUrl: base + "Build/FireDragonDemo_R2.data",
-        frameworkUrl: base + "Build/FireDragonDemo_R2.framework.js",
-        codeUrl: base + "Build/FireDragonDemo_R2.wasm",
+        dataUrl: base + "Build/FireDragonMini.data.unityweb",
+        frameworkUrl: base + "Build/FireDragonMini.framework.js.unityweb",
+        codeUrl: base + "Build/FireDragonMini.wasm.unityweb",
         streamingAssetsUrl: base + "StreamingAssets",
         companyName: "DefaultCompany",
-        productName: "Fire Dragon Demo",
-        productVersion: "1.4"
+        productName: "Fire Dragon",
+        productVersion: "1.0"
       }, function (p) { fill.style.width = Math.round(p * 100) + "%"; }).then(function () {
         loading.style.opacity = 0; setTimeout(function () { loading.style.display = "none"; }, 450);
       }).catch(function (m) { loading.querySelector("p").textContent = "Could not start: " + m; });
