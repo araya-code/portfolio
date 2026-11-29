@@ -99,20 +99,12 @@
       }
 
       var buildUrl = "Build";
-      // Cloudflare Pages rejects single files over 25 MiB, so the game data file is
-      // stored as 3 smaller parts. The page downloads all parts, joins them in the
-      // browser, and hands the result to Unity.
-      var DATA_PARTS = [
-        { url: buildUrl + "/FindTheDifference_WebGL.data.part1.bin", size: 9178362 },
-        { url: buildUrl + "/FindTheDifference_WebGL.data.part2.bin", size: 9178362 },
-        { url: buildUrl + "/FindTheDifference_WebGL.data.part3.bin", size: 9178361 }
-      ];
+      // The game data (27 MB) is too big for a normal site file, so it is served from R2.
+      var DATA_URL = "/games/FindTheDifference_WebGL.data.unityweb";
       var loaderUrl = buildUrl + "/FindTheDifference_WebGL.loader.js";
       var config = {
         arguments: [],
-        dataUrl: "",
-        // The joined data lives in a temporary blob: address, so don't cache it in IndexedDB.
-        cacheControl: function (url) { return url.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; },
+        dataUrl: DATA_URL,
         frameworkUrl: buildUrl + "/FindTheDifference_WebGL.framework.js.unityweb",
         codeUrl: buildUrl + "/FindTheDifference_WebGL.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
@@ -170,38 +162,10 @@
 
       var script = document.createElement("script");
       script.src = loaderUrl;
-      // Download all data parts (shows 0-50% on the loading bar), join them into one blob.
-      function downloadDataParts(onProgress) {
-        var total = 0, loaded = 0;
-        DATA_PARTS.forEach(function (p) { total += p.size; });
-        return Promise.all(DATA_PARTS.map(function (p) {
-          return fetch(p.url).then(function (res) {
-            if (!res.ok) throw new Error("Could not download " + p.url + " (" + res.status + ")");
-            var reader = res.body.getReader();
-            var chunks = [];
-            function pump() {
-              return reader.read().then(function (r) {
-                if (r.done) return new Blob(chunks);
-                chunks.push(r.value);
-                loaded += r.value.length;
-                onProgress(Math.min(loaded / total, 1));
-                return pump();
-              });
-            }
-            return pump();
-          });
-        })).then(function (blobs) {
-          return URL.createObjectURL(new Blob(blobs));
-        });
-      }
-
       var progressBar = document.querySelector("#unity-progress-bar-full");
       script.onload = () => {
-        downloadDataParts(function (p) { progressBar.style.width = (50 * p) + "%"; }).then(function (blobUrl) {
-          config.dataUrl = blobUrl;
-          return createUnityInstance(canvas, config, (progress) => {
-            progressBar.style.width = (50 + 50 * progress) + "%";
-          });
+        createUnityInstance(canvas, config, (progress) => {
+          progressBar.style.width = (100 * progress) + "%";
         }).then((unityInstance) => {
           document.querySelector("#unity-loading-bar").style.display = "none";
           document.querySelector("#unity-fullscreen-button").onclick = () => {
