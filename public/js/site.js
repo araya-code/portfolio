@@ -20,8 +20,6 @@
       frame.setAttribute("allowfullscreen", "");
       stage.innerHTML = "";
       stage.appendChild(frame);
-      // Give the game the keyboard focus, so it does not start paused.
-      frame.addEventListener("load", function () { try { frame.focus(); frame.contentWindow.focus(); } catch (e) {} });
 
       stopBtn = document.createElement("button");
       stopBtn.type = "button";
@@ -54,16 +52,6 @@
       var b = stage.querySelector("[data-run]");
       if (b) b.addEventListener("click", run);
     }
-
-    // After leaving fullscreen the page gets the keyboard focus, and the game would stay quiet
-    // until it is clicked. Hand the focus back to the game.
-    function refocus() {
-      if (!running || (document.fullscreenElement || document.webkitFullscreenElement)) return;
-      var fr = stage.querySelector("iframe");
-      try { if (fr) { fr.focus(); fr.contentWindow.focus(); } } catch (e) {}
-    }
-    document.addEventListener("fullscreenchange", refocus);
-    document.addEventListener("webkitfullscreenchange", refocus);
 
     bindRun();
     var f = card.querySelector("[data-full]");
