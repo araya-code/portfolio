@@ -13,9 +13,21 @@ export default {
 
     // Range requests (browsers and Unity use them for big files)
     const range = request.headers.get("range");
-    const object = await (request.method === "HEAD"
-      ? env.GAMES.head(key)
-      : env.GAMES.get(key, { range: request.headers, onlyIf: request.headers }));
+    const open = (k) => request.method === "HEAD"
+      ? env.GAMES.head(k)
+      : env.GAMES.get(k, { range: request.headers, onlyIf: request.headers });
+    let object = await open(key);
+    if (object === null) {
+      // The file may have been uploaded inside a folder: find a key that ends with this name.
+      let cursor;
+      for (let page = 0; page < 5 && object === null; page++) {
+        const list = await env.GAMES.list({ cursor, limit: 1000 });
+        const hit = list.objects.find((o) => o.key.endsWith("/" + key));
+        if (hit) object = await open(hit.key);
+        if (!list.truncated) break;
+        cursor = list.cursor;
+      }
+    }
     if (object === null) return new Response("Not found", { status: 404 });
 
     const headers = new Headers();
