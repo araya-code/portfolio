@@ -20,6 +20,8 @@
       frame.setAttribute("allowfullscreen", "");
       stage.innerHTML = "";
       stage.appendChild(frame);
+      // Give the game the keyboard focus, so it does not start paused.
+      frame.addEventListener("load", function () { try { frame.focus(); frame.contentWindow.focus(); } catch (e) {} });
 
       stopBtn = document.createElement("button");
       stopBtn.type = "button";
