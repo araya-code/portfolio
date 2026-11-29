@@ -244,11 +244,16 @@ function sfx(n){
   if(!S.sfx||!ctx||!bufs[n])return;
   try{if(ctx.state==="suspended")ctx.resume();var s=ctx.createBufferSource();s.buffer=bufs[n];s.connect(ctx.destination);s.start(0)}catch(e){}
 }
+var away=false; /* true while the game frame has lost focus (click outside, leaving fullscreen) */
 function syncMusic(){
   if(!music)return;
-  if(S.music&&!document.hidden){var p=music.play();if(p&&p.catch)p.catch(function(){})}else music.pause();
+  var quiet=document.hidden||away;
+  if(S.music&&!quiet){var p=music.play();if(p&&p.catch)p.catch(function(){})}else music.pause();
+  if(ctx){try{if(quiet){ctx.suspend()}else if(ctx.state==="suspended"){ctx.resume()}}catch(e){}}
 }
 document.addEventListener("visibilitychange",syncMusic);
+window.addEventListener("blur",function(){away=true;syncMusic()});
+window.addEventListener("focus",function(){away=false;syncMusic()});
 
 /* ---------- nav ---------- */
 var cur="menu";

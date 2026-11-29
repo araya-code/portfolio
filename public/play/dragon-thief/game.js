@@ -14,7 +14,8 @@
   const dragonX=205, speed=170, gravity=950, flapVelocity=-355, gap=188, gateWidth=54, floor=482, ceiling=30;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const random=(a,b)=>a+Math.random()*(b-a);
-  function sound(audio,volume){if(state.muted)return;audio.pause();audio.currentTime=0;audio.volume=volume;audio.play().catch(()=>{});}
+  let away=false;
+  function sound(audio,volume){if(state.muted||away)return;audio.pause();audio.currentTime=0;audio.volume=volume;audio.play().catch(()=>{});}
   function say(message,seconds=2.3){hint.textContent=message;hint.classList.remove('hidden');state.hintUntil=state.time+seconds;}
   function stageFor(essence){return essence>=60?3:essence>=30?2:essence>=12?1:0;}
   function reset(){Object.assign(state,{mode:'playing',y:270,vy:0,score:0,essence:0,time:0,gateId:0,spawnIn:0,gates:[],shots:[],prey:null,shotCd:0,preyWait:0,flash:0,stage:0,hintUntil:0});
@@ -85,4 +86,7 @@
   document.querySelector('#canvas').addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();flap();});
   window.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat)flap();}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)music.pause();else if(state.mode==='playing'&&!state.muted)music.play().catch(()=>{});});
+  // The music stops when the game frame loses focus (click outside, leaving fullscreen) and returns when it is clicked again.
+  window.addEventListener('blur',()=>{away=true;music.pause();});
+  window.addEventListener('focus',()=>{away=false;if(state.mode==='playing'&&!state.muted)music.play().catch(()=>{});});
 })();

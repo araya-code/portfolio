@@ -53,6 +53,25 @@
       if (b) b.addEventListener("click", run);
     }
 
+    // Leaving fullscreen does not always blur the game frame, so tell it ourselves:
+    // the game goes quiet, and wakes up again on the next click or key press inside it.
+    document.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement) return;
+      var fr = stage.querySelector("iframe");
+      if (!fr || !fr.contentWindow) return;
+      try {
+        var w = fr.contentWindow, d = w.document;
+        w.dispatchEvent(new w.FocusEvent("blur"));
+        var wake = function () {
+          d.removeEventListener("pointerdown", wake, true);
+          d.removeEventListener("keydown", wake, true);
+          w.dispatchEvent(new w.FocusEvent("focus"));
+        };
+        d.addEventListener("pointerdown", wake, true);
+        d.addEventListener("keydown", wake, true);
+      } catch (e) {}
+    });
+
     bindRun();
     var f = card.querySelector("[data-full]");
     if (f) f.addEventListener("click", fullscreen);
