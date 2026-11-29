@@ -69,9 +69,11 @@
 
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/TempoDragons_WebGL.loader.js";
+      var DATA_URL = "/games/TempoDragons_WebGL.data.unityweb"; // served from R2
       var config = {
         arguments: [],
-        dataUrl: "/games/TempoDragons_WebGL.data.unityweb", // 15 MB, served from R2
+        dataUrl: "",
+        cacheControl: function (u) { return u.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; },
         frameworkUrl: buildUrl + "/TempoDragons_WebGL.framework.js.unityweb",
         codeUrl: buildUrl + "/TempoDragons_WebGL.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
@@ -130,19 +132,45 @@
       var script = document.createElement("script");
       script.src = loaderUrl;
       script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                window.unityInstance = unityInstance;
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
+        var bar = document.querySelector("#unity-progress-bar-full");
+        var loadingText = document.querySelector("#unity-loading-bar");
+        // 1. Download the whole game file from R2 into the browser (0-50% of the bar), with retries.
+        // 2. Start the game from that copy in memory (50-100%). No server runs the game.
+        function downloadWhole(url, onProgress, attempt) {
+          return fetch(url).then(function (res) {
+            if (!res.ok) throw new Error("Could not download the game (" + res.status + ")");
+            var total = +res.headers.get("content-length") || 0, got = 0, chunks = [];
+            var reader = res.body.getReader();
+            function pump() {
+              return reader.read().then(function (r) {
+                if (r.done) return new Blob(chunks);
+                chunks.push(r.value); got += r.value.length;
+                if (total) onProgress(Math.min(got / total, 1));
+                return pump();
               });
-            };
+            }
+            return pump();
+          }).catch(function (err) {
+            if (attempt >= 3) throw err;
+            return new Promise(function (ok) { setTimeout(ok, 1500 * attempt); })
+              .then(function () { return downloadWhole(url, onProgress, attempt + 1); });
+          });
+        }
+        downloadWhole(DATA_URL, function (p) { bar.style.width = (50 * p) + "%"; }, 1).then(function (blob) {
+          config.dataUrl = URL.createObjectURL(blob);
+          return createUnityInstance(canvas, config, function (progress) {
+            bar.style.width = (50 + 50 * progress) + "%";
+          });
+        }).then((unityInstance) => {
+          window.unityInstance = unityInstance;
+          loadingText.style.display = "none";
+          document.querySelector("#unity-fullscreen-button").onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }).catch((message) => {
+          unityShowBanner("The game could not load: " + String(message).replace(/</g, "") + ". Reload the page to try again.", "error");
+        });
+      };
 
       document.body.appendChild(script);
 
