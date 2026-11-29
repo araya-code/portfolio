@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes" />
-    <title>Fire Dragon - Playable Demo</title>
+    <title>Dragon Thief</title>
     <style>
       html, body { width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; background: #14101f; }
       #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -16,11 +16,11 @@
   </head>
   <body>
     <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-    <div id="loading"><h1>FIRE DRAGON</h1><p>Playable demo - loading...</p><div id="bar"><div id="fill"></div></div></div>
-    <!-- The game files live in the R2 bucket "games", folder FireDragonMini. -->
-    <script src="/games/FireDragonMini/Build/FireDragonMini.loader.js"></script>
+    <div id="loading"><h1>DRAGON THIEF</h1><p>Loading...</p><div id="bar"><div id="fill"></div></div></div>
+    <!-- The game files live in the R2 bucket "games", folder DragonThiefFull. -->
+    <script src="/games/DragonThiefFull/Build/DragonThiefFull.loader.js"></script>
     <script>
-      var base = "/games/FireDragonMini/";
+      var base = "/games/DragonThiefFull/";
       var fill = document.getElementById("fill"), loading = document.getElementById("loading");
       // Inside a frame the keyboard only reaches the game once the frame has focus: take it on every click.
       // Unity pauses the game and its sound when the frame loses focus (click outside, leaving fullscreen)
@@ -28,12 +28,12 @@
       window.addEventListener("pointerdown", function () { try { window.focus(); } catch (e) {} }, true);
       createUnityInstance(document.querySelector("#unity-canvas"), {
         arguments: [],
-        dataUrl: base + "Build/FireDragonMini.data.unityweb",
-        frameworkUrl: base + "Build/FireDragonMini.framework.js.unityweb",
-        codeUrl: base + "Build/FireDragonMini.wasm.unityweb",
+        dataUrl: base + "Build/DragonThiefFull.data.unityweb",
+        frameworkUrl: base + "Build/DragonThiefFull.framework.js.unityweb",
+        codeUrl: base + "Build/DragonThiefFull.wasm.unityweb",
         streamingAssetsUrl: base + "StreamingAssets",
         companyName: "DefaultCompany",
-        productName: "Fire Dragon",
+        productName: "Tempo Dragons",
         productVersion: "1.0"
       }, function (p) { fill.style.width = Math.round(p * 100) + "%"; }).then(function () {
         loading.style.opacity = 0; setTimeout(function () { loading.style.display = "none"; }, 450);
