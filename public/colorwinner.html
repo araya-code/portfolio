@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colorwinner design report, Arjun Singh Mehra</title>
+<meta name="description" content="Design report for Colorwinner: rules, balance targets, counter wheel, economy, level plan and enemy AI, with what I changed and why the game got better.">
+<meta name="theme-color" content="#EEF0F2">
+<meta property="og:title" content="Colorwinner design report, Arjun Singh Mehra">
+<meta property="og:description" content="Rules, balance targets, level plan, economy and enemy AI of a 10-faction card battler, with every change explained.">
+<meta property="og:type" content="article">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111118'/%3E%3Crect x='5' y='9' width='10' height='14' rx='3' fill='none' stroke='%232DE2D2' stroke-width='3'/%3E%3Crect x='17' y='9' width='10' height='14' rx='3' fill='none' stroke='%23FF8A1F' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap top"><a href="index.html">&larr; Arjun Singh Mehra</a></div>
+
+<main id="main" class="wrap rep-page">
+
+  <h1>Colorwinner design report</h1>
+  <p class="intro">A card battler for web browsers where two teams paint a shared board. This page shows the decisions I made, why I made them, and what changed in the game.</p>
+
+  <dl class="strip">
+    <dt>My role</dt><dd>Game and systems designer</dd>
+    <dt>Team</dt><dd>Solo. I direct AI tools for code and art.</dd>
+    <dt>Engine</dt><dd>Unity 6 (URP 2D), C#, Python for simulation</dd>
+    <dt>Platform</dt><dd>Browser game sites, portrait 9:16, built to run on phones</dd>
+    <dt>Status</dt><dd>In development. Ready for a first round of friend playtests.</dd>
+    <dt>Scope</dt><dd>10 factions, 144 cards, 150-level campaign plan</dd>
+  </dl>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#results">Results</a><a href="#rules">Rules</a><a href="#wheel">Counter wheel</a><a href="#balance">Balance</a><a href="#changes">Changes</a><a href="#levels">Levels</a><a href="#economy">Economy</a><a href="#ai">Enemy AI</a><a href="#factions">Factions</a><a href="#open">Still open</a>
+  </nav>
+
+  <h2 id="results">Results in short</h2>
+  <ul class="sum">
+    <li><b>No more gem snowball.</b><span>Gem generators became buff givers. In simulation the buffed units finish with about 15 to 18% HP left, close to my target.</span></li>
+    <li><b>The enemy fights to the end.</b><span>It now sends a group sized to the player's nearby units instead of taking its half and stopping.</span></li>
+    <li><b>Bosses are a real event.</b><span>Two-wave boss fights let the player build a second deck. My own playtest of the first boss: "very good".</span></li>
+  </ul>
+
+  <div class="split">
+    <div>
+      <h3>I own</h3>
+      <p>Rules and tuning numbers, rarity power bands, counter wheel, economy, deck slots, the 150-level plan, enemy AI behaviour, and art direction: the prompts, style rules and review.</p>
+    </div>
+    <div>
+      <h3>AI tools do, under my direction</h3>
+      <p>Claude writes the C# and processes the art. Gemini generates the raw images from my prompts. I review every result in the running game and send it back when it is wrong.</p>
+    </div>
+  </div>
+
+  <h2 id="pillars">Design pillars</h2>
+  <ul class="bullets">
+    <li><b>Units decide the match.</b> Players should get attached to units and their animations, so buildings and spells only support.</li>
+    <li><b>Every tier earns its power.</b> A Legendary must clearly beat a Rare, a Rare an Uncommon, an Uncommon a Common.</li>
+    <li><b>Fights stay readable.</b> Ranged units stand and shoot, and effects start at the weapon and run slowly enough to see.</li>
+    <li><b>The enemy plays fair.</b> It must not coast, freeze or stack unfair bonuses.</li>
+  </ul>
+
+  <h2 id="rules">Core rules</h2>
+  <p>The board is 10 by 16 tiles. A match lasts 120 seconds, plus 20 seconds of sudden death if tied. Owning all 160 tiles wins at once. You start with 4 gems, hold at most 10, and earn 1 gem per second, plus a bonus for each crystal node you capture. You carry a deck of 6 cards and hold 4 in hand.</p>
+  <p>Units choose targets in a fixed order: defend your own buildings, then attack enemy buildings, then enemy units. Each team focuses one enemy at a time, so fights end quickly and read clearly.</p>
+  <h3>Deck slots</h3>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Deck slots table">
+    <table>
+      <caption>A higher slot left empty can be filled by a lower card, never the reverse.</caption>
+      <thead><tr><th scope="col">Slot</th><th scope="col">Cards</th><th scope="col">Why</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Legendary</th><td class="n">1</td><td>One game-changing card per deck</td></tr>
+        <tr><th scope="row">Rare</th><td class="n">1</td><td>Keeps strong cards from crowding out the rest</td></tr>
+        <tr><th scope="row">Uncommon</th><td class="n">2</td><td>The core of most decks</td></tr>
+        <tr><th scope="row">Common</th><td class="n">2</td><td>At least two Commons, so players learn the cheap cards too</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="wheel">Counter wheel</h2>
+  <p>Factions form a triangle. Light beats the Dark side, the Dark side beats Mortal factions, and Mortal factions beat Light. Advantage deals about 1.25× damage and disadvantage about 0.80×, small enough that skill still matters. Dragon is neutral with a small damage edge, because it is the premium faction.</p>
+  <div class="wheel-box">
+    <svg id="wheel-svg" viewBox="0 0 400 320" role="group" aria-label="Counter wheel: Light beats Dark side, Dark side beats Mortal, Mortal beats Light">
+      <path id="a-light" class="arrow" d="M215 82 Q300 130 322 232"/>
+      <polygon id="h-light" class="head" points="322,240 314,224 331,226"/>
+      <path id="a-dark" class="arrow" d="M248 272 L158 272"/>
+      <polygon id="h-dark" class="head" points="150,272 164,264 164,280"/>
+      <path id="a-mortal" class="arrow" d="M78 236 Q100 130 182 90"/>
+      <polygon id="h-mortal" class="head" points="190,84 172,86 182,102"/>
+      <text class="dragon" x="200" y="190">Dragon: neutral,</text>
+      <text class="dragon" x="200" y="206">small damage edge</text>
+      <g class="node" id="n-light" tabindex="0" role="button" aria-pressed="false" aria-label="Light: Holy and Angel">
+        <rect x="125" y="14" width="150" height="64" rx="14"/>
+        <text class="t" x="200" y="42" text-anchor="middle">Light</text>
+        <text class="s" x="200" y="62" text-anchor="middle">Holy, Angel</text>
+      </g>
+      <g class="node" id="n-dark" tabindex="0" role="button" aria-pressed="false" aria-label="Dark side: Dark, Necromancy and Demon">
+        <rect x="248" y="240" width="146" height="72" rx="14"/>
+        <text class="t" x="321" y="268" text-anchor="middle">Dark side</text>
+        <text class="s" x="321" y="288" text-anchor="middle">Dark, Necro, Demon</text>
+      </g>
+      <g class="node" id="n-mortal" tabindex="0" role="button" aria-pressed="false" aria-label="Mortal: Elf, Dwarf, Goblin and Human">
+        <rect x="6" y="240" width="146" height="72" rx="14"/>
+        <text class="t" x="79" y="266" text-anchor="middle">Mortal</text>
+        <text class="s" x="79" y="285" text-anchor="middle">Elf, Dwarf,</text>
+        <text class="s" x="79" y="300" text-anchor="middle">Goblin, Human</text>
+      </g>
+    </svg>
+    <p class="readout" id="wheel-readout" aria-live="polite">Tap a group to see what it beats and what beats it. Teal arrow: it wins. Orange arrow: it loses.</p>
+  </div>
+
+  <h2 id="balance">Balance targets</h2>
+  <p>I balance by tier first. A card's power is judged by 1v1 fights, not by how fast it paints tiles. These are the targets every card has to meet.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Balance targets table">
+    <table>
+      <caption>Targets for 1v1 fights, checked by hand tests and bot-against-bot simulation.</caption>
+      <thead><tr><th scope="col">Matchup</th><th scope="col">Target result</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Same tier, same cost</th><td>Winner is left with about 10% health</td></tr>
+        <tr><th scope="row">One tier up against one tier down</th><td>Higher tier always wins, keeping about 50 to 60% health</td></tr>
+        <tr><th scope="row">Legendary against Legendary</th><td>Winner is left with 10 to 15% health</td></tr>
+        <tr><th scope="row">Cheap swarm against a higher tier at equal gems</th><td>Swarm never wins. It exists to cover tiles quickly</td></tr>
+        <tr><th scope="row">Tower against a same-tier unit</th><td>Tower wins with 10 to 20% health left</td></tr>
+        <tr><th scope="row">Ranged against an approaching melee unit</th><td>Ranged kills it before it arrives, left with 10 to 20% health</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="changes">What I changed and why the game got better</h2>
+  <p>I change one thing at a time and check it against the targets above. The first three rows are numbers I changed in the tuning file. The rest changed how a system works.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Changes table">
+    <table class="wide">
+      <caption>Before and after for seven design changes. Scroll sideways on a phone.</caption>
+      <thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why the game is better</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cost of seven cheap Commons</th><td class="n">1 gem</td><td class="n">2 gems</td><td>Cost did not match 1v1 power, so there was no reason to pay for the pricier card. Each gem now buys about the same power.</td></tr>
+        <tr><th scope="row">Cost of three top Legendaries</th><td class="n">7 gems</td><td class="n">8 gems</td><td>An 8-gem Legendary has to be a game changer, and now all Legendaries sit in one power band.</td></tr>
+        <tr><th scope="row">Area spell paint</th><td class="n">21 tiles</td><td class="n">about 10 tiles</td><td>Spells and cannons were winning early levels with no thinking. Now they are a tactic, and units decide the match.</td></tr>
+        <tr><th scope="row">Bat Swarm</th><td class="n">3 units</td><td class="n">1 unit</td><td>One card spawned 9 bats and was overpowered. One card now means one clear unit on screen.</td></tr>
+        <tr><th scope="row">Counter wheel strength</th><td class="n">0.70 to 1.40</td><td class="n">0.80 to 1.25</td><td>Extreme matchups were decided before the fight started. A smaller edge lets skill and deck choice matter.</td></tr>
+        <tr><th scope="row">Gem generators</th><td class="n">+1 gem</td><td class="n">buff 5 to 15%</td><td>Extra gems made the leader snowball. Each building now gives a different buff, so choosing one is a decision.</td></tr>
+        <tr><th scope="row">Classic starter deck</th><td class="n">24 cards</td><td class="n">12 cards</td><td>No Classic card now copies a faction card, and Classic Commons got +5% stats because they felt slow to kill.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Decisions in detail</h3>
+  <div class="decision">
+    <p class="res">Generators became buff givers.</p>
+    <dl>
+      <dt>Problem</dt><dd>Gem income let the player who was already ahead pull further away.</dd>
+      <dt>Decision</dt><dd>All 7 generators give a buff that grows from 5% to 10% at 45 seconds and 15% at 90 seconds, over about 2.8 tiles. Each one has a different buff: damage, armor, regeneration, speed, status shortening, life drain or attack speed. A buff loses 25% for every tier above the building's own.</dd>
+      <dt>Rejected</dt><dd>The Goblin speed buff failed testing, even as a march-only version. A kills-heal buff was too close to the Necromancy life drain. The Goblin building became Lucky Strike, a 5, 10 and 15% chance of double damage.</dd>
+      <dt>Evidence</dt><dd>Simulation put buffed units at about 15 to 18% HP left at 45 and 90 seconds.</dd>
+    </dl>
+  </div>
+  <div class="decision">
+    <p class="res">Ranged units stand and shoot. They never back-step.</p>
+    <dl>
+      <dt>Problem</dt><dd>Effects were hard to read, and fights turned into one messy pile.</dd>
+      <dt>Decision</dt><dd>Archers, mages and towers engage from range and keep firing. I rejected kiting, because ranged units would dodge all damage and beat every other unit type.</dd>
+    </dl>
+  </div>
+  <div class="decision">
+    <p class="res">The enemy sends a group, not a stream.</p>
+    <dl>
+      <dt>Problem</dt><dd>The enemy captured its half and stopped fighting, so matches felt boring.</dd>
+      <dt>Decision</dt><dd>Once its area is captured, the enemy sends a group the same size as the player's nearby units. A lone Legendary is never swarmed.</dd>
+    </dl>
+  </div>
+
+  <h2 id="levels">Level design</h2>
+  <p>The campaign plan has 150 levels. I design each level for a feeling, not just a difficulty number.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Level types table">
+    <table>
+      <caption>What each level type should feel like.</caption>
+      <thead><tr><th scope="col">Level type</th><th scope="col">What the player should feel</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Easy</th><td>A clear win that teaches a card or a rule</td></tr>
+        <tr><th scope="row">Normal</th><td>A close match, with an occasional loss</td></tr>
+        <tr><th scope="row">Counter level</th><td>A loss unless the player changes their deck</td></tr>
+        <tr><th scope="row">Spike</th><td>A win by one or two percent, often after losing once</td></tr>
+        <tr><th scope="row">Mini boss</th><td>About two tries</td></tr>
+        <tr><th scope="row">Boss</th><td>Three or four tries, then a new faction unlocks</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Two-wave boss fights</h3>
+  <p>Boss levels have two waves. Wave 1 uses a normal deck. Wave 2 uses a separate deck the player builds from Uncommon cards and above, with no Commons, and the survivors of wave 1 carry over. Bosses get no hidden stat bonuses, because the AI plays cards instantly while a person has to look, choose and place.</p>
+  <h3>Unlock pacing</h3>
+  <p>Levels 1 to 5 use starter cards only. Human cards arrive from a chest, Angel unlocks at level 10, Demon at level 15, then a new faction roughly every 10 levels. Before each unlock the player faces a hard boss that uses that faction, so they meet it as a threat before they get to use it.</p>
+
+  <h2 id="economy">Economy and progression</h2>
+  <p>Cards level up to 6. Coins pay for upgrades, so players must choose which cards to max and which to leave. Extra copies of a maxed card turn into Coins. Opening a pack never costs currency. Five daily tasks give about five or six cards a day, and a daily shop sells a few cards for Coins.</p>
+  <p>Legendary cards stay special. There is no guaranteed Legendary pack. Only a player who has gone about 10 days without one, after level 40, sees a Legendary offered in the shop.</p>
+
+  <h2 id="ai">Enemy AI</h2>
+  <p>The first version felt boring: the enemy captured its half and stopped. I changed the design in these ways.</p>
+  <div class="decision">
+    <p class="res">Enemy decks are balanced, not worst-case combinations.</p>
+    <dl>
+      <dt>Decision</dt><dd>From level 46 every enemy deck has 1 Legendary, 1 Rare, 2 Uncommon and 2 Common, with at least one melee and one ranged unit and at most one building. Before level 46 the deck follows the cards the player owns.</dd>
+    </dl>
+  </div>
+  <div class="decision">
+    <p class="res">A comeback rule on every level.</p>
+    <dl>
+      <dt>Problem</dt><dd>A player who fell behind could not recover.</dd>
+      <dt>Decision</dt><dd>When the enemy holds 30% of the board or less, it gets a short burst of fast gems and about four quick plays, then returns to normal. When the player is down to 30%, the enemy army keeps moving on its own tiles for about 12 seconds so the player can recover.</dd>
+    </dl>
+  </div>
+  <p>Difficulty should feel like a mood: sometimes easy, sometimes neck and neck, sometimes hard, with a loss roughly every fourth normal match. The AI eases a step after each loss, but a real hard part stays.</p>
+
+  <h2 id="factions">Faction and character design</h2>
+  <p>There are 10 factions: Human, Angel, Demon, Dark, Dwarf, Elf, Goblin, Holy, Necromancy and Dragon. Each has 12 cards: 1 Legendary, 2 Rare, 3 Uncommon and 6 Common. A starter set of Classic cards has no faction.</p>
+  <p>Each unit must stand apart from the others in its faction. Silhouette, material color, weapon and attack effect all have to differ. When the Angel Sky Guard looked too close to the Sky Lancer, I had it redrawn. Attack effects start at the weapon or instrument, never the body.</p>
+  <p>Team identity comes only from the outline: teal for the player, orange for the enemy. No sprite uses teal or orange inside, so a player never confuses their units with the enemy's.</p>
+  <h3>World and story</h3>
+  <p>I build each faction as a small world with its own look and attitude. Light, Dark and Mortal sit on the counter wheel, so story and rules support each other. Every new faction arrives through a boss fight, so the story beat and the game beat are the same moment.</p>
+
+  <h2 id="open">What is still open</h2>
+  <div class="decision open">
+    <p class="res">Balance is tested by simulation and by hand, not by real players yet.</p>
+    <dl>
+      <dt>Why it matters</dt><dd>My test bots play worse than a casual human, so their win rates are a guide, not ground truth. I make levels and bosses harder than the bots suggest and tune them myself.</dd>
+      <dt>Next</dt><dd>A first round of playtests with 4 to 5 friends.</dd>
+    </dl>
+  </div>
+  <div class="decision open">
+    <p class="res">Not built yet.</p>
+    <dl>
+      <dt>Still to do</dt><dd>Faction and deck bonuses, a full balance pass across all factions, the strong learning enemy AI, and sound design.</dd>
+    </dl>
+  </div>
+
+  <div class="btn-row" style="margin-top:36px">
+    <a class="btn" href="mailto:arjunsinghmehra@gmail.com">Email me</a>
+    <a class="btn white" href="index.html#games">Play the games</a>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Arjun Singh Mehra, Bhopal. <a href="index.html">Back to the portfolio</a></div>
+</footer>
+
+<script src="js/wheel.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Cloudflare Workers static assets: custom response headers.
+
+/css/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/js/*
+  Cache-Control: public, max-age=3600, must-revalidate
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/img/*
+  Cache-Control: public, max-age=604800
+
+# Unity WebGL builds that ship Brotli files (.br): tell the browser they are Brotli
+# and give each one its real type. Add one block per game folder that has .br files.
+/play/colorwinner/Build/*.br
+  Content-Encoding: br
+  Cache-Control: public, max-age=31536000, immutable
+/play/colorwinner/Build/*.wasm.br
+  Content-Type: application/wasm
+/play/colorwinner/Build/*.data.br
+  Content-Type: application/octet-stream
+/play/colorwinner/Build/*.framework.js.br
+  Content-Type: application/javascript

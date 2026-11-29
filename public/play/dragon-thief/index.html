@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#251016">
+  <meta name="description" content="A lightweight playable Fire Dragon demo of Dragon Thief.">
+  <title>Dragon Thief — Fire Dragon Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
+</head>
+<body>
+  <main class="shell">
+    <header><div><span class="eyebrow">PLAYABLE PORTFOLIO DEMO</span><h1>Dragon Thief <span>· Fire Flight</span></h1></div><button id="mute" class="sound" type="button" aria-label="Mute sound">Sound on</button></header>
+    <section id="game" class="game" aria-label="Fire dragon game">
+      <canvas id="canvas" width="960" height="540"></canvas>
+      <div class="hud"><span>GATES <strong id="score">0</strong></span><span>ESSENCE <strong id="essence">0</strong></span><span id="stage">HATCHLING</span></div>
+      <div class="overlay" id="intro"><div class="card"><span class="eyebrow">FIRE DRAGON · VOLCANO CRATER</span><h2>Fly. Chase. Evolve.</h2><p><b>Click or tap</b> to flap upward. Gravity pulls you down between flaps. Fly through gates while your dragon <b>automatically shoots</b> an ember moth when it lines up. Catch it for essence and watch your dragon grow.</p><p class="small">Gate passes add score. Avoid the rock pillars and lava.</p><button type="button" id="start">Start demo</button></div></div>
+      <div class="overlay hidden" id="end"><div class="card"><span class="eyebrow">FLIGHT COMPLETE</span><h2 id="result">Try again</h2><p id="summary"></p><button type="button" id="restart">Fly again</button></div></div>
+      <div id="hint" class="hint hidden" aria-live="polite"></div>
+    </section>
+    <footer><span>Click / tap / Space to flap · shots fire automatically</span><span>Fire Dragon demo</span></footer>
+  </main>
+  <script src="game.js" defer></script>
+</body>
+</html>
