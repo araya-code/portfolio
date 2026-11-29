@@ -33,3 +33,16 @@ npx wrangler deploy     # publish to Cloudflare
 - **Another game on the page:** copy one `<article class="game">` block and one `<dialog class="report">` block.
 - **Brotli (.br) Unity builds:** every file must be under 25 MiB on Cloudflare. If a build has a bigger file, host that game on itch.io or Cloudflare R2 and use its address in `data-src`. Add a `_headers` block for any folder that has `.br` files.
 - **Links not added yet:** CrazyGames, LinkedIn and GitHub. Add them in the contact section of `index.html`.
+
+## Big game files on R2
+
+Files over 25 MiB go in the R2 bucket `games` and are served from `/games/<file name>`
+by `src/worker.js` (the `GAMES` binding in `wrangler.jsonc`). Upload with the dashboard
+(R2 > games > Upload) or:
+
+```
+npx wrangler login
+npx wrangler r2 object put games/<file name> --file <path to file> --remote
+```
+
+Keys are flat (no folders). Do not set a Content-Encoding on Decompression Fallback builds.
