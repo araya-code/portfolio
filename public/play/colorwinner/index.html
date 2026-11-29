@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en-us">
 <head>
+  <!-- Keeps the game awake when the visitor clicks outside the game box or leaves fullscreen.
+       The game pauses its sound whenever this frame loses focus, and only wakes up when the
+       frame is clicked again. Here the pause is skipped, except when the browser tab is hidden. -->
+  <script>
+    (function () {
+      var forward = false;
+      window.addEventListener("blur", function (e) {
+        if (!forward && !document.hidden) e.stopImmediatePropagation();
+      }, true);
+      document.addEventListener("visibilitychange", function () {
+        forward = true;
+        try { window.dispatchEvent(new FocusEvent(document.hidden ? "blur" : "focus")); } catch (e) {}
+        forward = false;
+      });
+    })();
+  </script>
+
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">

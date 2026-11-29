@@ -23,6 +23,23 @@
     })();
   </script>
 
+  <!-- Keeps the game awake when the visitor clicks outside the game box or leaves fullscreen.
+       The game pauses its sound whenever this frame loses focus, and only wakes up when the
+       frame is clicked again. Here the pause is skipped, except when the browser tab is hidden. -->
+  <script>
+    (function () {
+      var forward = false;
+      window.addEventListener("blur", function (e) {
+        if (!forward && !document.hidden) e.stopImmediatePropagation();
+      }, true);
+      document.addEventListener("visibilitychange", function () {
+        forward = true;
+        try { window.dispatchEvent(new FocusEvent(document.hidden ? "blur" : "focus")); } catch (e) {}
+        forward = false;
+      });
+    })();
+  </script>
+
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity Web Player | FindTheDifferenceGame</title>

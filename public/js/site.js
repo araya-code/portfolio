@@ -53,6 +53,16 @@
       if (b) b.addEventListener("click", run);
     }
 
+    // After leaving fullscreen the page gets the keyboard focus, and the game would stay quiet
+    // until it is clicked. Hand the focus back to the game.
+    function refocus() {
+      if (!running || (document.fullscreenElement || document.webkitFullscreenElement)) return;
+      var fr = stage.querySelector("iframe");
+      try { if (fr) { fr.focus(); fr.contentWindow.focus(); } } catch (e) {}
+    }
+    document.addEventListener("fullscreenchange", refocus);
+    document.addEventListener("webkitfullscreenchange", refocus);
+
     bindRun();
     var f = card.querySelector("[data-full]");
     if (f) f.addEventListener("click", fullscreen);
