@@ -1,179 +1,27 @@
-<!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <!-- Keeps the game awake when the visitor clicks outside the game box or leaves fullscreen.
-         The game pauses its sound whenever this frame loses focus; here that pause is skipped,
-         except when the browser tab is hidden. -->
-    <script>
-      (function () {
-        var forward = false;
-        window.addEventListener("blur", function (e) {
-          if (!forward && !document.hidden) e.stopImmediatePropagation();
-        }, true);
-        document.addEventListener("visibilitychange", function () {
-          forward = true;
-          try { window.dispatchEvent(new FocusEvent(document.hidden ? "blur" : "focus")); } catch (e) {}
-          forward = false;
-        });
-      })();
-    </script>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Dragon Thief</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Tempo Dragons</div>
-      </div>
-    </div>
-    <script>
-      var canvas = document.querySelector("#unity-canvas");
-
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 5000);
-        }
-        updateBannerVisibility();
-      }
-
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/TempoDragons_WebGL.loader.js";
-      var DATA_URL = "/games/TempoDragons_WebGL.data.unityweb"; // served from R2
-      var config = {
-        arguments: [],
-        dataUrl: "",
-        cacheControl: function (u) { return u.indexOf("blob:") === 0 ? "no-store" : "must-revalidate"; },
-        frameworkUrl: buildUrl + "/TempoDragons_WebGL.framework.js.unityweb",
-        codeUrl: buildUrl + "/TempoDragons_WebGL.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "Tempo Dragons",
-        productVersion: "1.4",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
-
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      // Always fill the whole box (the portfolio shows this page inside a frame).
-      if (true) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "960px";
-        canvas.style.height = "600px";
-      }
-
-      document.querySelector("#unity-loading-bar").style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        var bar = document.querySelector("#unity-progress-bar-full");
-        var loadingText = document.querySelector("#unity-loading-bar");
-        // 1. Download the whole game file from R2 into the browser (0-50% of the bar), with retries.
-        // 2. Start the game from that copy in memory (50-100%). No server runs the game.
-        function downloadWhole(url, onProgress, attempt) {
-          return fetch(url).then(function (res) {
-            if (!res.ok) throw new Error("Could not download the game (" + res.status + ")");
-            var total = +res.headers.get("content-length") || 0, got = 0, chunks = [];
-            var reader = res.body.getReader();
-            function pump() {
-              return reader.read().then(function (r) {
-                if (r.done) return new Blob(chunks);
-                chunks.push(r.value); got += r.value.length;
-                if (total) onProgress(Math.min(got / total, 1));
-                return pump();
-              });
-            }
-            return pump();
-          }).catch(function (err) {
-            if (attempt >= 3) throw err;
-            return new Promise(function (ok) { setTimeout(ok, 1500 * attempt); })
-              .then(function () { return downloadWhole(url, onProgress, attempt + 1); });
-          });
-        }
-        downloadWhole(DATA_URL, function (p) { bar.style.width = (50 * p) + "%"; }, 1).then(function (blob) {
-          config.dataUrl = URL.createObjectURL(blob);
-          return createUnityInstance(canvas, config, function (progress) {
-            bar.style.width = (50 + 50 * progress) + "%";
-          });
-        }).then((unityInstance) => {
-          window.unityInstance = unityInstance;
-          loadingText.style.display = "none";
-          document.querySelector("#unity-fullscreen-button").onclick = () => {
-            unityInstance.SetFullscreen(1);
-          };
-        }).catch((message) => {
-          unityShowBanner("The game could not load: " + String(message).replace(/</g, "") + ". Reload the page to try again.", "error");
-        });
-      };
-
-      document.body.appendChild(script);
-
-    </script>
-  </body>
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#251016">
+  <meta name="description" content="A lightweight playable Fire Dragon demo of Dragon Thief.">
+  <title>Dragon Thief — Fire Dragon Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script>if(window.top!==window.self)document.documentElement.classList.add("embedded")</script>
+</head>
+<body>
+  <main class="shell">
+    <header><div><span class="eyebrow">PLAYABLE PORTFOLIO DEMO</span><h1>Dragon Thief <span>· Fire Flight</span></h1></div><button id="mute" class="sound" type="button" aria-label="Mute sound">Sound on</button></header>
+    <section id="game" class="game" aria-label="Fire dragon game">
+      <canvas id="canvas" width="960" height="540"></canvas>
+      <div class="hud"><span>GATES <strong id="score">0</strong></span><span>ESSENCE <strong id="essence">0</strong></span><span id="stage">HATCHLING</span></div>
+      <div class="overlay" id="intro"><div class="card"><span class="eyebrow">FIRE DRAGON · VOLCANO CRATER</span><h2>Fly. Chase. Evolve.</h2><p><b>Click or tap</b> to flap upward. Gravity pulls you down between flaps. Fly through gates while your dragon <b>automatically shoots</b> an ember moth when it lines up. Catch it for essence and watch your dragon grow.</p><p class="small">Gate passes add score. Avoid the rock pillars and lava.</p><button type="button" id="start">Start demo</button></div></div>
+      <div class="overlay hidden" id="end"><div class="card"><span class="eyebrow">FLIGHT COMPLETE</span><h2 id="result">Try again</h2><p id="summary"></p><button type="button" id="restart">Fly again</button></div></div>
+      <div id="hint" class="hint hidden" aria-live="polite"></div>
+    </section>
+    <footer><span>Click / tap / Space to flap · shots fire automatically</span><span>Fire Dragon demo</span></footer>
+  </main>
+  <script src="game.js" defer></script>
+</body>
 </html>
