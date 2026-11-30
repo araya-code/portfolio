@@ -22,19 +22,20 @@
 <main id="main" class="wrap rep-page">
 
   <h1>Colorwinner design report</h1>
-  <p class="intro">A card battler for web browsers where two teams paint a shared board. This page shows the decisions I made, why I made them, and what changed in the game.</p>
+  <p class="intro">A card battler for web browsers where two teams paint a shared board. This page shows the problems I found, the decisions I made, the evidence I used and what changed in the game.</p>
 
   <dl class="strip">
     <dt>My role</dt><dd>Game and systems designer</dd>
     <dt>Team</dt><dd>Solo. I direct AI tools for code and art.</dd>
     <dt>Engine</dt><dd>Unity 6 (URP 2D), C#, Python for simulation</dd>
     <dt>Platform</dt><dd>Browser game sites, portrait 9:16, built to run on phones</dd>
-    <dt>Status</dt><dd>In development. Ready for a first round of friend playtests.</dd>
-    <dt>Scope</dt><dd>10 factions, 144 cards, 150-level campaign plan</dd>
+    <dt>Period</dt><dd>Early November to 30 November 2026</dd>
+    <dt>Status</dt><dd>In development. Core systems are built. Ready for a first round of friend playtests.</dd>
+    <dt>Scope</dt><dd>10 factions plus a Classic starter set, 144 cards built (132 active), 150-level campaign plan</dd>
   </dl>
 
   <nav class="toc" aria-label="On this page">
-    <a href="#results">Results</a><a href="#rules">Rules</a><a href="#wheel">Counter wheel</a><a href="#balance">Balance</a><a href="#changes">Changes</a><a href="#levels">Levels</a><a href="#economy">Economy</a><a href="#ai">Enemy AI</a><a href="#factions">Factions</a><a href="#open">Still open</a>
+    <a href="#results">Results</a><a href="#strengths">What it shows</a><a href="#rules">Rules</a><a href="#wheel">Counter wheel</a><a href="#balance">Balance</a><a href="#changes">Changes</a><a href="#loopholes">Loopholes</a><a href="#levels">Levels</a><a href="#economy">Economy</a><a href="#ai">Enemy AI</a><a href="#disagree">My calls</a><a href="#factions">Factions</a><a href="#open">Still open</a>
   </nav>
 
   <h2 id="results">Results in short</h2>
@@ -55,6 +56,16 @@
     </div>
   </div>
 
+  <h2 id="strengths">What this project shows</h2>
+  <ul class="sum">
+    <li><b>Systems design.</b><span>Army upkeep, deploy zones, summon caps, two-wave bosses, deck slots and buff generators. Each one exists because a playtest or a simulation showed a specific problem.</span></li>
+    <li><b>Exploit finding.</b><span>I found 7 ways to get value without paying the normal cost and fixed them as one rule set. I also found that the game was still running the old enemy AI.</span></li>
+    <li><b>Balance with a written standard.</b><span>Power is set by 1v1 fights per tier, roles are checked one by one, and each faction has a win-rate target. I changed numbers first and abilities last.</span></li>
+    <li><b>Economy and progression.</b><span>Packs, coins, duplicates, a shop, pity and Legendary scarcity, built before the levels so the levels are calibrated once.</span></li>
+    <li><b>Level and difficulty design.</b><span>A "feel ladder" with a target win rate for each level type, boss gates, unlock pacing and hidden help that fades after level 55.</span></li>
+    <li><b>Honest testing and judgment.</b><span>Simulation results are labelled "simulated only". I refuse suggestions that break the game and say why.</span></li>
+  </ul>
+
   <h2 id="pillars">Design pillars</h2>
   <ul class="bullets">
     <li><b>Units decide the match.</b> Players should get attached to units and their animations, so buildings and spells only support.</li>
@@ -65,7 +76,8 @@
 
   <h2 id="rules">Core rules</h2>
   <p>The board is 10 by 16 tiles. A match lasts 120 seconds, plus 20 seconds of sudden death if tied. Owning all 160 tiles wins at once. You start with 4 gems, hold at most 10, and earn 1 gem per second, plus a bonus for each crystal node you capture. You carry a deck of 6 cards and hold 4 in hand.</p>
-  <p>Units choose targets in a fixed order: defend your own buildings, then attack enemy buildings, then enemy units. Each team focuses one enemy at a time, so fights end quickly and read clearly.</p>
+  <p>Units choose targets in a fixed order: defend your own buildings, then attack enemy buildings, then enemy units. I first made each team focus one shared target, then changed it to the nearest target, because the fights stay readable.</p>
+  <p>More units on the board means slower gem income (army upkeep). Without it, a cluttered board snowballed and the player who spammed the most units won. The how-to-play text explains it.</p>
   <h3>Deck slots</h3>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Deck slots table">
     <table>
@@ -79,6 +91,8 @@
       </tbody>
     </table>
   </div>
+
+  <p>Cards level up with a bonus of +6% per level, up to level 6. Cards start at level 1 (Common, Uncommon), 2 (Rare) or 3 (Legendary). The code first used +10% per level, and I aligned it to my plan. Decks with the same faction or realm get small bonuses, six different factions get a smaller one, and the deck screen shows the bonus before a match.</p>
 
   <h2 id="wheel">Counter wheel</h2>
   <p>Factions form a triangle. Light beats the Dark side, the Dark side beats Mortal factions, and Mortal factions beat Light. Advantage deals about 1.25× damage and disadvantage about 0.80×, small enough that skill still matters. Dragon is neutral with a small damage edge, because it is the premium faction.</p>
@@ -129,19 +143,26 @@
     </table>
   </div>
 
+  <h3>Faction targets</h3>
+  <p>In bot-against-bot matches every faction should win about 43 to 58%. Classic stays near 55%. If Classic is too strong, players never learn what the other cards are worth. I cut Classic from 24 cards to 12 and removed every card that copied a faction card. I also fixed a bug where Holy was treated as neutral on the wheel.</p>
+  <p>I allow small stat changes first. I change a card's ability only if it is still weak after its stats fit its tier. For role cards, bombers paint while they run and vanish at the far edge if they never blast, spawners keep at most 2 weak units alive, and traps must deal real damage.</p>
+
   <h2 id="changes">What I changed and why the game got better</h2>
   <p>I change one thing at a time and check it against the targets above. The first three rows are numbers I changed in the tuning file. The rest changed how a system works.</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Changes table">
     <table class="wide">
-      <caption>Before and after for seven design changes. Scroll sideways on a phone.</caption>
+      <caption>Before and after for ten design changes. Scroll sideways on a phone.</caption>
       <thead><tr><th scope="col">Change</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Why the game is better</th></tr></thead>
       <tbody>
         <tr><th scope="row">Cost of seven cheap Commons</th><td class="n">1 gem</td><td class="n">2 gems</td><td>Cost did not match 1v1 power, so there was no reason to pay for the pricier card. Each gem now buys about the same power.</td></tr>
-        <tr><th scope="row">Cost of three top Legendaries</th><td class="n">7 gems</td><td class="n">8 gems</td><td>An 8-gem Legendary has to be a game changer, and now all Legendaries sit in one power band.</td></tr>
-        <tr><th scope="row">Area spell paint</th><td class="n">21 tiles</td><td class="n">about 10 tiles</td><td>Spells and cannons were winning early levels with no thinking. Now they are a tactic, and units decide the match.</td></tr>
+        <tr><th scope="row">Cost of three top Legendaries</th><td class="n">7 gems</td><td class="n">8 gems</td><td>An 8-gem Legendary has to be a game changer, and now all Legendaries sit in one power band. I refused to lower Heaven's Herald from 5 gems to 4.</td></tr>
+        <tr><th scope="row">Area spell paint</th><td class="n">21 tiles</td><td class="n">about 10 tiles</td><td>Spells and cannons were winning early levels with no thinking. Cannon shots now paint 1 to 2 tiles with a cooldown. They are a tactic, and units decide the match.</td></tr>
         <tr><th scope="row">Bat Swarm</th><td class="n">3 units</td><td class="n">1 unit</td><td>One card spawned 9 bats and was overpowered. One card now means one clear unit on screen.</td></tr>
         <tr><th scope="row">Counter wheel strength</th><td class="n">0.70 to 1.40</td><td class="n">0.80 to 1.25</td><td>Extreme matchups were decided before the fight started. A smaller edge lets skill and deck choice matter.</td></tr>
         <tr><th scope="row">Gem generators</th><td class="n">+1 gem</td><td class="n">buff 5 to 15%</td><td>Extra gems made the leader snowball. Each building now gives a different buff, so choosing one is a decision.</td></tr>
+        <tr><th scope="row">Army size</th><td class="n">no upkeep</td><td class="n">more units, slower gem income</td><td>A cluttered board snowballed. Spamming units is no longer free.</td></tr>
+        <tr><th scope="row">Attack timer reset</th><td class="n">any hit</td><td class="n">hit of 20% max HP or more</td><td>Two quick hits could lock a hurt unit out of attacking. This removes the stun-lock.</td></tr>
+        <tr><th scope="row">End of match</th><td class="n">last-second score</td><td class="n">average over the last seconds</td><td>Last-second scoring could be gamed. Sudden death now needs a lead to win.</td></tr>
         <tr><th scope="row">Classic starter deck</th><td class="n">24 cards</td><td class="n">12 cards</td><td>No Classic card now copies a faction card, and Classic Commons got +5% stats because they felt slow to kill.</td></tr>
       </tbody>
     </table>
@@ -172,6 +193,16 @@
     </dl>
   </div>
 
+  <h2 id="loopholes">The 7 loopholes</h2>
+  <div class="decision">
+    <p class="res">Summoners and generators got value without paying the normal cost.</p>
+    <dl>
+      <dt>Problem</dt><dd>I found 7 ways to exploit the rules, mainly through summoner buildings and gem generators.</dd>
+      <dt>Decision</dt><dd>I fixed them together so the rules stay consistent: summons count toward the unit cap and upkeep, each summoner has a max-alive limit, the Lich King's "whole wave must die" rule applies only to him, the hurt-lock is gone, deploy zones stop me placing units on top of the enemy, endgame scoring is tighter, and I checked cheap paint-only cards and wall or trap stalling.</dd>
+      <dt>Why it matters</dt><dd>Fixing one hole at a time just moves the exploit. One rule set closes the whole class of problem.</dd>
+    </dl>
+  </div>
+
   <h2 id="levels">Level design</h2>
   <p>The campaign plan has 150 levels. I design each level for a feeling, not just a difficulty number.</p>
   <div class="tablewrap" tabindex="0" role="region" aria-label="Level types table">
@@ -179,8 +210,8 @@
       <caption>What each level type should feel like.</caption>
       <thead><tr><th scope="col">Level type</th><th scope="col">What the player should feel</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Easy</th><td>A clear win that teaches a card or a rule</td></tr>
-        <tr><th scope="row">Normal</th><td>A close match, with an occasional loss</td></tr>
+        <tr><th scope="row">Easy</th><td>A clear win that teaches a card or a rule. Target about 90% wins.</td></tr>
+        <tr><th scope="row">Normal</th><td>A close match, with an occasional loss. Target about 70% wins.</td></tr>
         <tr><th scope="row">Counter level</th><td>A loss unless the player changes their deck</td></tr>
         <tr><th scope="row">Spike</th><td>A win by one or two percent, often after losing once</td></tr>
         <tr><th scope="row">Mini boss</th><td>About two tries</td></tr>
@@ -188,14 +219,31 @@
       </tbody>
     </table>
   </div>
+  <p>After a loss the game eases a little in the background. That help fades after level 55, because an invested player learns to change cards. I kept level 5 hard on purpose and accepted the risk, because players on browser game sites retry after a loss.</p>
   <h3>Two-wave boss fights</h3>
-  <p>Boss levels have two waves. Wave 1 uses a normal deck. Wave 2 uses a separate deck the player builds from Uncommon cards and above, with no Commons, and the survivors of wave 1 carry over. Bosses get no hidden stat bonuses, because the AI plays cards instantly while a person has to look, choose and place.</p>
+  <p>I tested a prototype on level 10 and rated it "very good", then applied the two-wave format to every boss level. Wave 1 uses a normal deck, and the survivors carry over at full HP. Wave 2 uses a separate deck of Uncommon cards and above, with no Commons, at most 1 Legendary, and at most 3 cards that are Rare or Legendary.</p>
+  <p>Bosses get one spell only. Two at once felt unfair and ended my interest in playing Angel. Bosses get no hidden stat bonuses, because the AI plays cards instantly while a person has to look, choose and place. I rejected mixed-faction bosses. I want a smarter boss that reads the player's moves and shows off its own faction.</p>
   <h3>Unlock pacing</h3>
-  <p>Levels 1 to 5 use starter cards only. Human cards arrive from a chest, Angel unlocks at level 10, Demon at level 15, then a new faction roughly every 10 levels. Before each unlock the player faces a hard boss that uses that faction, so they meet it as a threat before they get to use it.</p>
+  <p>Levels 1 to 5 use starter cards only. Human cards arrive from a chest, Angel unlocks at level 10, Demon at level 15, then a new faction roughly every 10 to 15 levels. Each new faction gives about 3 hand-picked starter cards, so players are not flooded. Before each unlock the player faces a hard boss that uses that faction, so they meet it as a threat before they get to use it. The player should lose to a new faction's boss once or twice, so they learn what the faction is worth. After level 150 an endless mode starts, with an enemy that learns the player's combos.</p>
 
   <h2 id="economy">Economy and progression</h2>
-  <p>Cards level up to 6. Coins pay for upgrades, so players must choose which cards to max and which to leave. Extra copies of a maxed card turn into Coins. Opening a pack never costs currency. Five daily tasks give about five or six cards a day, and a daily shop sells a few cards for Coins.</p>
-  <p>Legendary cards stay special. There is no guaranteed Legendary pack. Only a player who has gone about 10 days without one, after level 40, sees a Legendary offered in the shop.</p>
+  <p>Goal: coins make players choose which cards to max and which to leave, so they feel invested, and Legendary cards stay special.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Economy table">
+    <table>
+      <caption>The economy as designed. Diamonds are planned for later.</caption>
+      <thead><tr><th scope="col">System</th><th scope="col">My design</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Packs</th><td>4 pack slots. The timer starts only when the player taps start: Common 2 min, Uncommon 5, Rare 10, Legendary 30. A rewarded ad skips 10 minutes. Opening a pack never costs currency.</td></tr>
+        <tr><th scope="row">Pity</th><td>A guaranteed Rare after 30 packs without one, and a Legendary after 150</td></tr>
+        <tr><th scope="row">Upgrades</th><td>Coins pay for card upgrades. Extra copies of a maxed card turn into coins.</td></tr>
+        <tr><th scope="row">Daily tasks</th><td>5 tasks that give cards, about 5 to 6 cards a day</td></tr>
+        <tr><th scope="row">Daily shop</th><td>2 Common, 1 Uncommon and 1 Rare offer, bought with coins</td></tr>
+        <tr><th scope="row">Legendary rule</th><td>No guaranteed Legendary pack. A player who has gone about 10 days without one, after about level 40 to 45, sees a Legendary offered in the shop for coins.</td></tr>
+        <tr><th scope="row">Diamonds</th><td>Planned. Earned by skill, for example 90% or more board capture, or by ads.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The order I worked in: economy first (coins, upgrade costs, rewards, pace), then level design, then the AI self-play run, then level calibration last. If I had calibrated the levels first, I would have redone every level each time the economy changed.</p>
 
   <h2 id="ai">Enemy AI</h2>
   <p>The first version felt boring: the enemy captured its half and stopped. I changed the design in these ways.</p>
@@ -212,11 +260,57 @@
       <dt>Decision</dt><dd>When the enemy holds 30% of the board or less, it gets a short burst of fast gems and about four quick plays, then returns to normal. When the player is down to 30%, the enemy army keeps moving on its own tiles for about 12 seconds so the player can recover.</dd>
     </dl>
   </div>
+  <div class="decision">
+    <p class="res">Enemy power follows the player, with a cap.</p>
+    <dl>
+      <dt>Decision</dt><dd>From level 11 the enemy mirrors the player's tier. If I own a Rare, it gets up to 2 Rares. A Legendary appears only from the level after I first win with one. Enemy power is capped at about 10% above mine and eases after the 2nd or 3rd loss. The enemy never opens with a cannon.</dd>
+    </dl>
+  </div>
   <p>Difficulty should feel like a mood: sometimes easy, sometimes neck and neck, sometimes hard, with a loss roughly every fourth normal match. The AI eases a step after each loss, but a real hard part stays.</p>
+
+  <h3>How I test the AI (simulated only)</h3>
+  <p>I built three scripted test bots: Casual, Focus and Pro. My own play is only Casual level, so I treat it as one reference. A small neural brain trained by self-play went from 31% to 92% wins on levels 1 to 10, then stalled at about 55 to 65% on levels 1 to 30. I keep a saved baseline and run a one-command regression check after every change.</p>
+  <div class="tablewrap" tabindex="0" role="region" aria-label="Baseline win rates">
+    <table>
+      <caption>Saved baseline, win percent. Simulated only. Bots play weaker than a casual human, so real levels and bosses are made harder than these targets.</caption>
+      <thead><tr><th scope="col">Level</th><th scope="col">Casual</th><th scope="col">Focus</th><th scope="col">Pro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">5</th><td class="n">40.8</td><td class="n">66.3</td><td class="n">68.3</td></tr>
+        <tr><th scope="row">50</th><td class="n">41.5</td><td class="n">69.8</td><td class="n">98.8</td></tr>
+        <tr><th scope="row">100</th><td class="n">9.3</td><td class="n">22.0</td><td class="n">76.0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Level 15 was inverted: the lower bot tiers did slightly better than the higher ones. That means something is wrong there, so it is on my fix list.</p>
+  <div class="decision">
+    <p class="res">The game was running the old enemy AI.</p>
+    <dl>
+      <dt>Problem</dt><dd>The new AI was switched off, so the game did not match the simulator.</dd>
+      <dt>Decision</dt><dd>I switched it on, so what I measure is what players meet.</dd>
+    </dl>
+  </div>
+  <div class="decision">
+    <p class="res">Boss filler cards were picked by raw stats.</p>
+    <dl>
+      <dt>Problem</dt><dd>Cards that suit the boss were not chosen. Levels 10 and 15 became harder than intended, and levels 50, 100 and 150 became easier.</dd>
+      <dt>Decision</dt><dd>I will hand-pick the wave-2 decks for the 12 boss levels (10, 15, 28, 43, 50, 58, 73, 88, 100, 103, 118, 150). Level 50 is the pilot.</dd>
+    </dl>
+  </div>
+
+  <h2 id="disagree">Where I disagreed with the suggestion</h2>
+  <p>Research reports and AI suggestions are input. I test them against my own game, and these are some I changed or rejected.</p>
+  <ul class="bullets">
+    <li><b>Refused</b> to lower Heaven's Herald to cost 4. I kept its horn buff at +45% damage every 5 seconds for allies of all factions.</li>
+    <li><b>Rejected</b> ranged back-stepping, because kiting would make ranged units far too strong.</li>
+    <li><b>Rejected</b> the Goblin speed buff after it failed testing and copied another unit's buff.</li>
+    <li><b>Removed</b> the "2 plays per card" limit in boss wave 1 after testing, because it felt boring.</li>
+    <li><b>Reverted</b> a building shrink after the buildings looked too small.</li>
+    <li><b>Refused</b> to treat bot win rates as truth, and told the team the bots play weaker than a casual human.</li>
+  </ul>
 
   <h2 id="factions">Faction and character design</h2>
   <p>There are 10 factions: Human, Angel, Demon, Dark, Dwarf, Elf, Goblin, Holy, Necromancy and Dragon. Each has 12 cards: 1 Legendary, 2 Rare, 3 Uncommon and 6 Common. A starter set of Classic cards has no faction.</p>
-  <p>Each unit must stand apart from the others in its faction. Silhouette, material color, weapon and attack effect all have to differ. When the Angel Sky Guard looked too close to the Sky Lancer, I had it redrawn. Attack effects start at the weapon or instrument, never the body.</p>
+  <p>Each unit must stand apart from the others in its faction. Silhouette, material color, weapon and attack effect all have to differ. When the Angel Sky Guard looked too close to the Sky Lancer, I had it redrawn. Attack effects start at the weapon or instrument, never the body, and run slowly enough to see. Walls cover at most 2 tiles and are at least as tall as the Classic wall.</p>
   <p>Team identity comes only from the outline: teal for the player, orange for the enemy. No sprite uses teal or orange inside, so a player never confuses their units with the enemy's.</p>
   <h3>World and story</h3>
   <p>I build each faction as a small world with its own look and attitude. Light, Dark and Mortal sit on the counter wheel, so story and rules support each other. Every new faction arrives through a boss fight, so the story beat and the game beat are the same moment.</p>
@@ -226,13 +320,15 @@
     <p class="res">Balance is tested by simulation and by hand, not by real players yet.</p>
     <dl>
       <dt>Why it matters</dt><dd>My test bots play worse than a casual human, so their win rates are a guide, not ground truth. I make levels and bosses harder than the bots suggest and tune them myself.</dd>
-      <dt>Next</dt><dd>A first round of playtests with 4 to 5 friends.</dd>
+      <dt>Next</dt><dd>A small browser build, portrait only and as small as possible, for 4 to 5 friends. Real data will confirm or correct my simulated results.</dd>
     </dl>
   </div>
   <div class="decision open">
-    <p class="res">Not built yet.</p>
+    <p class="res">Work that is still to do.</p>
     <dl>
-      <dt>Still to do</dt><dd>Faction and deck bonuses, a full balance pass across all factions, the strong learning enemy AI, and sound design.</dd>
+      <dt>Balance</dt><dd>Hand-pick wave-2 boss decks and re-run the tier table. Fix the boss gap between the Focus and Casual bots. Finish the exploit checks for edge-stacking, spell-spam and unused cards. Decide the Cannon Turret cost (it is 3 now and tested too strong against melee) and which "magnet" cards to remove.</dd>
+      <dt>Levels</dt><dd>Calibrate all 150 levels, then hand-check levels 5, 9, 10, 15, 50, 100 and 150.</dd>
+      <dt>Polish</dt><dd>Sound design and music.</dd>
     </dl>
   </div>
 

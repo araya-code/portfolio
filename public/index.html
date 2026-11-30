@@ -162,23 +162,35 @@
 <dialog class="report" id="report-cw" aria-labelledby="report-cw-h">
   <div class="rep-in">
     <div class="rep-head"><h2 id="report-cw-h">Colorwinner design report</h2><button class="chip" type="button" data-close aria-label="Close design report">Close</button></div>
-    <p class="rep-role"><b>My role:</b> Game and systems designer. I own the rules, numbers, level plan and enemy AI design.</p>
-    <h3>What I changed and why</h3>
+    <p class="rep-role"><b>My role:</b> Game technical designer. I own the rules, every card's numbers, the economy, the level and boss plan and the enemy behaviour. AI tools write code and sprites under my direction. The design decisions and the testing are mine.</p>
+    <h3>What this project shows</h3>
     <ul>
-      <li><b>Counter wheel 0.70 to 1.40 became 0.80 to 1.25</b><span>Extreme matchups were decided before the fight started. A smaller edge lets skill and deck choice matter.</span></li>
-      <li><b>Gem generators became buff givers</b><span>Extra gems made the leader snowball. Each building now gives a different buff of 5 to 15%.</span></li>
-      <li><b>Seven cheap Commons cost 2 gems instead of 1</b><span>Cost did not match 1v1 power. Each gem now buys about the same power.</span></li>
-      <li><b>Bat Swarm spawns 1 unit instead of 3</b><span>One card spawned 9 bats and was overpowered. One card now means one clear unit.</span></li>
-      <li><b>Area spell paint dropped from 21 to about 10 tiles</b><span>Spells were winning early levels with no thinking. Units now decide the match.</span></li>
+      <li><b>I find exploits before players do</b><span>I found 7 loopholes in summoner buildings and gem generators and fixed them as one rule set: summons count toward the unit cap and upkeep, each summoner has a max-alive limit, and deploy zones are limited.</span></li>
+      <li><b>I balance with a written standard, not by feel</b><span>Same tier: the winner of a 1v1 is left with about 10% HP. One tier up: the higher tier wins with 50 to 60% HP. Every card is checked against this, then against a faction win-rate target of 43 to 58%.</span></li>
+      <li><b>I build in the right order</b><span>Economy first, then levels, then enemy AI, then level calibration. Calibrating first would have meant redoing 150 levels every time the economy changed.</span></li>
+      <li><b>I design how a level should feel</b><span>Easy levels target about 90% wins, normal about 70%, spike levels are won by 1 to 2%, bosses take 3 to 4 tries. I played the two-wave boss as a prototype on level 10 before I used it on every boss.</span></li>
+      <li><b>I test honestly</b><span>Every simulation number is labelled "simulated only". My test bots play worse than a casual human, so I make levels and bosses harder than the bot targets.</span></li>
+      <li><b>I reject suggestions that fail my game</b><span>I refused ranged kiting, refused a cheaper Heaven's Herald and dropped a Goblin buff that copied another unit.</span></li>
     </ul>
-    <h3>Enemy AI</h3>
+    <h3>Problems I found and how I solved them</h3>
     <ul>
-      <li><b>The enemy sends a group, not a stream</b><span>It sends a group the size of the player's nearby units, so a lone Legendary is never swarmed.</span></li>
-      <li><b>A comeback rule on every level</b><span>The side that falls behind gets a short chance to recover.</span></li>
+      <li><b>The enemy took its half and then did nothing</b><span>It now sends a group the size of my nearby units. It never sends one lone unit against my Legendary.</span></li>
+      <li><b>Spells and cannons could win the whole map</b><span>Area spells paint about 10 tiles, not 21. Cannon shots paint 1 to 2 tiles, with less damage and a cooldown.</span></li>
+      <li><b>Gem generators let the leader snowball</b><span>All 7 became buff givers: 5%, then 10% at 45 s, then 15% at 90 s. The Goblin speed buff failed testing, so I replaced it with Lucky Strike, a chance of double damage.</span></li>
+      <li><b>Too many units cluttered the board</b><span>Army upkeep: more units means slower gem income.</span></li>
+      <li><b>A hurt unit could be locked out of attacking</b><span>Only a hit of 20% max HP or more resets the attack timer.</span></li>
+      <li><b>The end of the match could be gamed</b><span>Score is averaged over the last seconds, and sudden death needs a lead.</span></li>
+      <li><b>Costs did not match power</b><span>Seven cost-1 Commons became cost 2. Three cost-7 Legendaries became cost 8. Bat Swarm spawned 9 bats and now spawns one unit.</span></li>
+      <li><b>The counter wheel decided fights before they began</b><span>I softened it from 0.70 to 1.40 down to 0.80 to 1.25.</span></li>
+    </ul>
+    <h3>Testing and a real finding</h3>
+    <ul>
+      <li><b>Three test bots and a baseline</b><span>Casual, Focus and Pro bots, a saved baseline and a one-command regression check after every change. Level 15 came out inverted, so it is on my fix list.</span></li>
+      <li><b>The game was running the old enemy AI</b><span>The new AI was switched off. I found it by comparing the game with the simulator, then switched it on.</span></li>
     </ul>
     <h3>Still open</h3>
     <ul>
-      <li><b>Tested by simulation and by hand</b><span>Not by real players yet. The next step is a round of playtests with 4 to 5 friends.</span></li>
+      <li><b>Real players have not tested it yet</b><span>All balance numbers are from simulation and my own play. Next: a small browser build for 4 to 5 friends. Also open: hand-picked wave-2 decks for the 12 boss levels, calibrating all 150 levels, sound and music.</span></li>
     </ul>
     <p class="rep-foot"><a class="btn" href="colorwinner.html">Read the full Colorwinner report</a></p>
   </div>
