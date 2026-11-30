@@ -74,6 +74,13 @@
       } catch (e) {}
     });
 
+    // A click anywhere outside this game's card tells the running game to pause and show its cover.
+    document.addEventListener("pointerdown", function (e) {
+      if (!running || card.contains(e.target)) return;
+      var fr = stage.querySelector("iframe");
+      if (fr && fr.contentWindow) fr.contentWindow.postMessage({ type: "cw-leave" }, location.origin);
+    }, true);
+
     bindRun();
     var f = card.querySelector("[data-full]");
     if (f) f.addEventListener("click", fullscreen);

@@ -7,7 +7,7 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 /img/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=3600, must-revalidate
 
 # Unity WebGL builds: files are stored uncompressed (the data in parts under 25 MiB);
 # Cloudflare compresses them on the way out. Do NOT set Content-Encoding here.
