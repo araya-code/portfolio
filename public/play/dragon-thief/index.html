@@ -12,32 +12,81 @@
       #loading p { margin: 0 0 22px; color: #c9c9e0; font-size: clamp(13px, 3vw, 18px); }
       #bar { width: min(60vw, 340px); height: 10px; background: #2c2848; border-radius: 6px; overflow: hidden; }
       #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ff7a1a, #ffd35c); }
+      #cover { position: fixed; inset: 0; z-index: 3; background: #14070c; overflow: hidden; }
+      #cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+      @media (orientation: portrait) { #cover img { object-fit: contain; object-position: center 28%; } }
+      #panel { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 56px 18px calc(22px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(180deg, rgba(20,7,12,0), rgba(20,7,12,.82) 55%); }
+      #play { font: bold 19px/1.15 Arial, Helvetica, sans-serif; letter-spacing: .3px; color: #2a0d08; background: #ffd24a; border: 3px solid #2d0c0a; border-radius: 12px; padding: 14px 28px; max-width: 100%; box-sizing: border-box; cursor: pointer; box-shadow: 0 5px 0 #2d0c0a; touch-action: manipulation; }
+      #play:active { transform: translateY(3px); box-shadow: 0 2px 0 #2d0c0a; }
+      #play:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      #note { font: 13px/1.35 Arial, Helvetica, sans-serif; color: #f3e3d6; max-width: 300px; }
+      #cloading { display: none; flex-direction: column; align-items: center; width: 100%; font: bold 14px Arial, Helvetica, sans-serif; color: #fff; }
+      #cloading #bar { margin-top: 10px; }
     </style>
   </head>
   <body>
     <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-    <div id="loading"><h1>DRAGON THIEF</h1><p>Loading...</p><div id="bar"><div id="fill"></div></div></div>
+    <div id="cover">
+      <img src="/img/dragon-thief-v2.webp" alt="Dragon Thief: a family of fire dragons, from a tiny hatchling to the big cosmic dragon, in a volcano cave" />
+      <div id="panel">
+        <button id="play" type="button">Play the game</button>
+        <div id="cloading"><span id="cmsg">Loading...</span><div id="bar"><div id="cfill"></div></div></div>
+      </div>
+    </div>
+    <div id="loading" style="display:none"></div>
     <!-- The game files live in the R2 bucket "games", folder DragonThiefFull. -->
-    <script src="/games/DragonThiefFull/Build/DragonThiefFull.loader.js"></script>
     <script>
+      var started = false, running = false, paused = false, inst = null, audioCtxs = [];
+      // Remember every AudioContext the game creates, so sound can be paused with the game.
+      ["AudioContext", "webkitAudioContext"].forEach(function (n) { var O = window[n]; if (!O) return; window[n] = class extends O { constructor() { super(...arguments); audioCtxs.push(this); } }; });
+      var $ = function (q) { return document.querySelector(q); };
+      var embedded = false; try { embedded = window.top !== window.self; } catch (e) { embedded = true; }
       var base = "/games/DragonThiefFull/";
-      var fill = document.getElementById("fill"), loading = document.getElementById("loading");
+      function loadScript(src, ok) { var sc = document.createElement("script"); sc.src = src; sc.onload = ok; sc.onerror = function () { $("#cmsg").textContent = "Could not load the game. Reload the page."; }; document.body.appendChild(sc); }
+      function startGame() {
+        if (started) return; started = true;
+        $("#play").style.display = "none"; $("#cloading").style.display = "flex";
+        loadScript(base + "Build/DragonThiefFull.loader.js", function () {
+          createUnityInstance($("#unity-canvas"), {
+            arguments: [],
+            dataUrl: base + "Build/DragonThiefFull.data.unityweb",
+            frameworkUrl: base + "Build/DragonThiefFull.framework.js.unityweb",
+            codeUrl: base + "Build/DragonThiefFull.wasm.unityweb",
+            streamingAssetsUrl: base + "StreamingAssets",
+            companyName: "DefaultCompany",
+            productName: "Tempo Dragons",
+            productVersion: "1.0"
+          }, function (p) { $("#cfill").style.width = Math.round(p * 100) + "%"; }).then(function (u) {
+            inst = u; running = true; $("#cover").style.display = "none"; try { window.focus(); $("#unity-canvas").focus(); } catch (e) {}
+          }).catch(function (m) { $("#cmsg").textContent = "Could not start: " + m; });
+        });
+      }
+      function pauseGame() {
+        if (!running || paused) return; paused = true;
+        try { inst.Module.pauseMainLoop(); } catch (e) {}
+        audioCtxs.forEach(function (c) { try { c.suspend(); } catch (e) {} });
+        var b = $("#play"); b.textContent = "Continue where you left off"; b.style.display = "";
+        $("#cloading").style.display = "none"; $("#cover").style.display = "block";
+        try { b.focus({ preventScroll: true }); } catch (e) {}
+      }
+      function resumeGame() {
+        paused = false; $("#cover").style.display = "none";
+        audioCtxs.forEach(function (c) { try { c.resume(); } catch (e) {} });
+        try { inst.Module.resumeMainLoop(); } catch (e) {}
+        try { window.focus(); $("#unity-canvas").focus(); } catch (e) {}
+      }
       // Inside a frame the keyboard only reaches the game once the frame has focus: take it on every click.
-      // Unity pauses the game and its sound when the frame loses focus (click outside, leaving fullscreen)
-      // and starts them again when the frame is clicked.
       window.addEventListener("pointerdown", function () { try { window.focus(); } catch (e) {} }, true);
-      createUnityInstance(document.querySelector("#unity-canvas"), {
-        arguments: [],
-        dataUrl: base + "Build/DragonThiefFull.data.unityweb",
-        frameworkUrl: base + "Build/DragonThiefFull.framework.js.unityweb",
-        codeUrl: base + "Build/DragonThiefFull.wasm.unityweb",
-        streamingAssetsUrl: base + "StreamingAssets",
-        companyName: "DefaultCompany",
-        productName: "Tempo Dragons",
-        productVersion: "1.0"
-      }, function (p) { fill.style.width = Math.round(p * 100) + "%"; }).then(function () {
-        loading.style.opacity = 0; setTimeout(function () { loading.style.display = "none"; }, 450);
-      }).catch(function (m) { loading.querySelector("p").textContent = "Could not start: " + m; });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) pauseGame(); });
+      // Standalone page: leaving the window pauses. Inside the portfolio card the page tells us when the visitor clicks outside the game.
+      if (!embedded) window.addEventListener("blur", pauseGame);
+      window.addEventListener("message", function (e) { if (e.origin === location.origin && e.data && e.data.type === "cw-leave") pauseGame(); });
+      var last = 0;
+      function act() { var n = Date.now(); if (n - last < 400) return; last = n; if (!started) startGame(); else if (paused) resumeGame(); }
+      // The game's own touch handlers can swallow the click that follows a tap, so listen for pointerup as well.
+      $("#play").addEventListener("pointerup", act); $("#play").addEventListener("click", act);
+      // Inside the portfolio card the visitor already pressed "Run game", so start straight away.
+      if (embedded) startGame();
     </script>
   </body>
 </html>
