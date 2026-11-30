@@ -79,7 +79,7 @@
         </div>
         <div class="info">
           <h3>Dragon Thief: Fire Flight</h3>
-          <p class="about">A flying game. Fly a baby fire dragon through a volcano, pass the gates and catch ember moths to grow. The full game is live on CrazyGames.</p>
+          <p class="about">A one-button flying game. Fly a baby fire dragon through a volcano, pass the gates and hunt beetles with fireballs to grow.</p>
           <dl class="facts">
             <dt>Controls</dt><dd>Mouse or Up and Down to steer. Right-click or Space to shoot</dd>
             <dt>Version</dt><dd>Full game, 21 MB</dd>
@@ -199,11 +199,35 @@
 <dialog class="report" id="report-dt" aria-labelledby="report-dt-h">
   <div class="rep-in">
     <div class="rep-head"><h2 id="report-dt-h">Dragon Thief design report</h2><button class="chip" type="button" data-close aria-label="Close design report">Close</button></div>
-    <p class="rep-role"><b>My role:</b> Game designer.</p>
-    <h3>Design decisions</h3>
+    <p class="rep-role"><b>My role:</b> Game technical designer. I chose the idea and the scope, tuned the controls with numbers, set the difficulty curve, built the economy and redesigned the core reward when it did not work. AI tools changed the code under my direction. The decisions and the testing are mine.</p>
+    <h3>What this project shows</h3>
     <ul>
-      <li><b>Evolution at 50, 150, 1500 and 5000 essence</b><span>The dragon grows through stages as it collects essence, so a long run keeps giving a new goal.</span></li>
-      <li><b>Gates give score, moths give essence</b><span>Two separate goals: flying well and chasing well.</span></li>
+      <li><b>I redesign my own core rule</b><span>Essence first came from passing gates, so flying safely was the only skill and the reward was automatic. Now the dragon earns essence by killing beetles with fireballs. The game has two skills, flying and aiming, and a reason to look away from the gate.</span></li>
+      <li><b>I tune feel with numbers and a rule</b><span>Flap height equals flap velocity squared divided by twice the gravity. I kept each flap near 1.3 to 1.7 units while I retuned gravity (30, 24, 15, then 19), flap velocity (9.5 down to 7.1) and max fall speed (14, 11, 7, then 9).</span></li>
+      <li><b>I turn data into fixes</b><span>A web game portal trial scored the game 7 of 15 on desktop and on mobile. I turned each weak number into a concrete change, and I reversed one of my own decisions when the data disagreed.</span></li>
+      <li><b>I design fairness</b><span>The hitbox is the same at every growth stage and for every element, so growth is only visual. The smallest gap is 2.2 because one flap rises about 1.5 units and a gap near 1.7 is nearly uncontrollable.</span></li>
+      <li><b>I control scope</b><span>I cut 8 elements to 3 because art cost would have grown too large. I rejected points for each tap twice, to stop tap spam. I removed a wave-corridor Hard mode after testing it myself.</span></li>
+      <li><b>I am honest about my data</b><span>My first tests used one tester who knew the game, so I treated them as first signals, not proof. I also removed a fake-rival ranking and chose to wait for real players.</span></li>
+    </ul>
+    <h3>Problems I found and how I solved them</h3>
+    <ul>
+      <li><b>The Thief was not harder than normal gates</b><span>Only 29% of deaths happened at Thief gates. The cause was a warning that came about 1.5 seconds early. I cut the warning distance from 7.0 to 5.0 (about 1 second) and raised the swing from 3.0 to 3.5 units.</span></li>
+      <li><b>Strong players found it too easy</b><span>Gates now narrow slowly from a gap of 3.6 to 2.2 over about 40 gates. Beginners rarely see the tightest gap. Strong players have to earn it.</span></li>
+      <li><b>Fast learners hit Thief gates too early and quit</b><span>I moved the first Thief gate from gate 6 to about gate 12 and spaced them out. First sessions got longer.</span></li>
+      <li><b>Some random gates were impossible to reach</b><span>In the Flappy-style gate set I capped the height change between two gates at 2.6 units. I also fixed a bug where the second gate appeared too far away.</span></li>
+      <li><b>Evolution was too fast to bring players back</b><span>A full evolution took about 9 minutes. I changed the thresholds to 50, 500 and 1500 essence, so one dragon takes about 35 minutes, and kept the first evolution quick (about 7 runs) for an early reward. After the portal data I moved the second evolution earlier, to about 200.</span></li>
+      <li><b>The economy needed protecting</b><span>I cut the repeating daily reward from 1000 to 100 essence. Fire is free, Water costs 20 diamonds and Soil 50. Rewarded ads only offer a revive (every 3rd death and above a minimum score) and double essence, so ads never feel like a pay-wall.</span></li>
+      <li><b>Presentation problems</b><span>I removed a ring effect that reviewers found unattractive. Colour-shifted skins looked bad, so I replaced them with painted art from my own prompts, and I kept skins switched off for one build until the art was ready.</span></li>
+    </ul>
+    <h3>Using real data</h3>
+    <ul>
+      <li><b>What the trial showed</b><span>Playtime 5m21s on desktop and 3m53s on mobile. Day-1 retention 2.89% and 5.56%. Gameplay conversion 52.23% and 20.07%. A device needed 9 of 15 points. Both scored 7.</span></li>
+      <li><b>What I changed</b><span>New players go straight into the tutorial run. I removed the ad before the first run, because mobile conversion was only 20% and a slow ad could hold players for up to 8 seconds. I added a second evolution inside the first session and a come-back-tomorrow hook after 3 runs, and made the Day 2 gift 5 diamonds. I cut the build size in three tries to get under the 20 MB mobile limit, and fixed a title mismatch between the code and the cover.</span></li>
+    </ul>
+    <h3>Still open</h3>
+    <ul>
+      <li><b>The beetle rule is new and needs real play data</b><span>I still need to balance beetle spawn rate, essence per kill, fireball cooldown and the evolution thresholds. The gate milestones and the night bonus were designed for the old rule and need re-checking.</span></li>
+      <li><b>The sample is small</b><span>My numbers come from one tester and a few hundred plays, and some changes were checked in the editor but not on every phone.</span></li>
     </ul>
   </div>
 </dialog>
